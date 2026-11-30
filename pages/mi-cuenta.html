@@ -1108,6 +1108,19 @@
               Próximamente podrás actualizar tus datos personales
               y administrar tus preferencias.
             </p>
+<hr style="margin: 24px 0; border: 0; border-top: 1px solid #e3e3eb;">
+<button type="button" id="abrir-eliminar-cuenta" class="btn-secundario" style="color: #a21a32;">Eliminar mi cuenta</button>
+<dialog id="dialogo-eliminar-cuenta" aria-labelledby="titulo-eliminar-cuenta" style="margin: auto; width: min(92vw, 460px); padding: 24px; border: 1px solid #e3e3eb; border-radius: 16px;">
+  <h3 id="titulo-eliminar-cuenta">¿Eliminar tu cuenta?</h3>
+  <p>Perderás de forma permanente el acceso con este correo. NEXO puede conservar registros de tus eventos y solicitudes.</p>
+  <form id="form-eliminar-cuenta">
+    <label for="confirmar-eliminar-cuenta">Escribe ELIMINAR para confirmar</label>
+    <input id="confirmar-eliminar-cuenta" autocomplete="off" required pattern="ELIMINAR" style="display: block; margin: 8px 0 16px;">
+    <p id="mensaje-eliminar-cuenta" role="status" aria-live="polite"></p>
+    <button type="button" id="cancelar-eliminar-cuenta">Cancelar</button>
+    <button type="submit" id="enviar-eliminar-cuenta" style="color: #a21a32;">Eliminar definitivamente</button>
+  </form>
+</dialog>
 </div>
 </section>
 </div>
@@ -2101,6 +2114,42 @@ botonFavoritosHeader?.addEventListener('click', () => {
       }
 
       nexoUsuario = usuario;
+      const dialogoEliminar = $('dialogo-eliminar-cuenta');
+      const formEliminar = $('form-eliminar-cuenta');
+      const cancelarEliminar = $('cancelar-eliminar-cuenta');
+      const enviarEliminar = $('enviar-eliminar-cuenta');
+      $('abrir-eliminar-cuenta').addEventListener('click', () => {
+        formEliminar.reset();
+        texto('mensaje-eliminar-cuenta', '');
+        dialogoEliminar.showModal();
+      });
+      cancelarEliminar.addEventListener('click', () => dialogoEliminar.close());
+      dialogoEliminar.addEventListener('cancel', (evento) => {
+        if (enviarEliminar.disabled) evento.preventDefault();
+      });
+      formEliminar.addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+        if (enviarEliminar.disabled || $('confirmar-eliminar-cuenta').value !== 'ELIMINAR') return;
+        enviarEliminar.disabled = true;
+        cancelarEliminar.disabled = true;
+        texto('mensaje-eliminar-cuenta', 'Eliminando tu cuenta…');
+        try {
+          const { data, error } = await cliente.functions.invoke('eliminar-cuenta', {
+            body: { confirmacion: 'ELIMINAR' }
+          });
+          if (error || data?.eliminada !== true) {
+            texto('mensaje-eliminar-cuenta', 'No pudimos confirmar la eliminación. Si sigues teniendo acceso, vuelve a intentarlo o contacta a NEXO.');
+            return;
+          }
+          await cliente.auth.signOut({ scope: 'local' });
+          window.location.replace('../index.html');
+        } catch {
+          texto('mensaje-eliminar-cuenta', 'No pudimos confirmar la eliminación. Recarga la página para comprobar el estado de tu sesión.');
+        } finally {
+          enviarEliminar.disabled = false;
+          cancelarEliminar.disabled = false;
+        }
+      });
       texto('cuenta-etiqueta', 'Panel de cliente');
       $('cuenta-subtitulo').hidden = false;
       const nombre =

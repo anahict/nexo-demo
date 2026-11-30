@@ -770,7 +770,6 @@ document.getElementById('crear-cliente')?.addEventListener('click', async () => 
 
         const boton = document.getElementById('crear-artista');
         const mensaje = artistaForm.querySelector('#registro-artista-mensaje');
-        const reenviar = artistaForm.querySelector('#registro-artista-reenviar');
         const iniciarSesion = artistaForm.querySelector('#registro-artista-login');
         function informar(texto) {
             mensaje.hidden = false;
@@ -780,7 +779,6 @@ document.getElementById('crear-cliente')?.addEventListener('click', async () => 
         boton.disabled = true;
         const etiqueta = boton.textContent;
         boton.textContent = 'Creando cuenta…';
-        reenviar.hidden = true;
         iniciarSesion.hidden = true;
         informar('Estamos creando tu cuenta.');
         try {
@@ -792,11 +790,10 @@ document.getElementById('crear-cliente')?.addEventListener('click', async () => 
             const campoPassword = document.getElementById('proveedor-password');
             const { data, error } = await db.auth.signUp({
                 email: datos.correo,
-                password: campoPassword.value,
-                options: { emailRedirectTo: destino }
+                password: campoPassword.value
             });
             if (error?.code === 'user_already_exists' || (!error && data.user?.identities?.length === 0 && !data.session)) {
-                informar('Si ya tienes una cuenta con ese correo, inicia sesión. Si aún falta verificarla, busca el enlace de confirmación en tu correo.');
+                informar('Ya existe una cuenta con ese correo. Inicia sesión para continuar.');
                 iniciarSesion.hidden = false;
                 return;
             }
@@ -814,28 +811,10 @@ document.getElementById('crear-cliente')?.addEventListener('click', async () => 
                 return;
             }
 
-            informar('Revisa tu correo y abre el enlace de confirmación en este mismo navegador para continuar con tu perfil.');
-            reenviar.hidden = false;
-            reenviar.onclick = async () => {
-                reenviar.disabled = true;
-                try {
-                    const { error: errorReenvio } = await db.auth.resend({
-                        type: 'signup',
-                        email: datos.correo,
-                        options: { emailRedirectTo: destino }
-                    });
-                    if (errorReenvio) throw errorReenvio;
-                    informar('Enviamos otro enlace. Revisa tu correo, incluida la carpeta de spam.');
-                } catch (errorReenvio) {
-                    informar('No se pudo reenviar el enlace. Espera un momento y vuelve a intentarlo.');
-                } finally {
-                    reenviar.disabled = false;
-                }
-            };
+            informar('Tu cuenta se creó, pero no pudimos iniciar sesión automáticamente. Intenta iniciar sesión para continuar con tu perfil.');
+            iniciarSesion.hidden = false;
         } catch (error) {
-            informar(error.code === 'over_email_send_rate_limit'
-                ? 'Espera un momento antes de solicitar otro correo de confirmación.'
-                : 'No pudimos completar el registro. Revisa tus datos e intenta de nuevo.');
+            informar('No pudimos completar el registro. Revisa tus datos e intenta de nuevo.');
         } finally {
             boton.disabled = false;
             boton.textContent = etiqueta;

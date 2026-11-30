@@ -2134,10 +2134,9 @@ botonFavoritosHeader?.addEventListener('click', () => {
         cancelarEliminar.disabled = true;
         texto('mensaje-eliminar-cuenta', 'Eliminando tu cuenta…');
         try {
-          const { data, error } = await cliente.functions.invoke('eliminar-cuenta', {
-            body: { confirmacion: 'ELIMINAR' }
-          });
-          if (error || data?.eliminada !== true) {
+         const { data, error } = await cliente.functions.invoke('rapid-function', {
+  body: { confirmacion: 'ELIMINAR' }
+});          if (error || data?.eliminada !== true) {
             texto('mensaje-eliminar-cuenta', 'No pudimos confirmar la eliminación. Si sigues teniendo acceso, vuelve a intentarlo o contacta a NEXO.');
             return;
           }

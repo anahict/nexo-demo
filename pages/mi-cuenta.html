@@ -967,6 +967,7 @@
     <p id="talento-comentario" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></p>
     <button class="evento-boton" type="button" id="talento-ver" aria-expanded="false" aria-controls="talento-pagina">Ver vista previa</button>
     <button class="evento-boton secundario" type="button" id="talento-editar" aria-controls="editar-talento" aria-expanded="false" hidden>Editar mi perfil</button>
+    <button class="evento-boton secundario" type="button" id="talento-cerrar-sesion">Cerrar sesión</button>
     <form class="tarjeta" id="editar-talento" hidden></form>
     <p id="talento-aviso" role="status"></p>
 
@@ -2054,7 +2055,7 @@ botonFavoritosHeader?.addEventListener('click', () => {
       }
 
       async function cerrarSesionNexo() {
-        const botones = [$('cerrar-sesion')];
+        const botones = [$('cerrar-sesion'), $('talento-cerrar-sesion')];
         botones.forEach(boton => {
           boton.disabled = true;
           boton.textContent = 'Cerrando sesión...';
@@ -2072,6 +2073,7 @@ botonFavoritosHeader?.addEventListener('click', () => {
         }
       }
       $('cerrar-sesion').addEventListener('click', cerrarSesionNexo);
+      $('talento-cerrar-sesion').addEventListener('click', cerrarSesionNexo);
 
       cliente.auth.onAuthStateChange((evento) => {
         if (evento === 'SIGNED_OUT') {

@@ -207,3 +207,32 @@ async function cargarPublicados() {
 
   cargarPublicados().catch(error => console.warn('No se cargaron los perfiles publicados para el buscador.', error));
 }
+
+
+  if (!cliente) return;
+
+  const cerrarSesion = document.createElement('button');
+  cerrarSesion.type = 'button';
+  cerrarSesion.textContent = 'Cerrar sesión';
+  cerrarSesion.hidden = true;
+  panel.append(cerrarSesion);
+
+  cerrarSesion.addEventListener('click', async () => {
+    cerrarSesion.disabled = true;
+    try {
+      const { error } = await cliente.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      window.location.assign(favoritos.dataset.login);
+    } catch {
+      alert('No pudimos cerrar tu sesión. Intenta de nuevo.');
+    } finally {
+      cerrarSesion.disabled = false;
+    }
+  });
+
+  cliente.auth.onAuthStateChange((_evento, sesion) => {
+    cuenta.textContent = sesion ? 'Mi cuenta' : 'Iniciar sesión';
+    cuenta.href = sesion ? cuenta.dataset.nexoBarraCuenta : favoritos.dataset.login;
+    favoritos.href = sesion ? favoritos.dataset.nexoBarraFavoritos : favoritos.dataset.login;
+    cerrarSesion.hidden = !sesion;
+  });

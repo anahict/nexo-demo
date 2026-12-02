@@ -137,7 +137,7 @@
     const {data, error} = await bucket.createSignedUrl(ruta, 1800);
     return error ? '' : data?.signedUrl || '';
   };
-  const urlPerfil = id => 'talento.html?id=' + encodeURIComponent(id);
+  const urlPerfil = id => id === 'ct-joe-moy' ? 'joe-moy.html' : 'talento.html?id=' + encodeURIComponent(id);
 
   async function obtener(id) {
     const ficha = fichasCentralTalent.find(perfil => perfil.id === id);

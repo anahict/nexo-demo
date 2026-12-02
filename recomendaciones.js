@@ -5,10 +5,10 @@
     ['trendline', 'Trendline', 'Banda de covers · Pop y rock', ['bandas', 'covers'], 'trendline-portada.png'],
     ['two-souls', 'Two Souls', 'Dúo vocal · Pop y covers', ['cantantes', 'covers'], 'two-souls.jpg'],
     ['mr-loxley', 'Mr. Loxley', 'DJ · Experiencias musicales', ['dj'], 'mr-loxley.jpg'],
-    ['tr3mens', 'Tr3mens', 'Música instrumental', ['musicos']],
-    ['percy', 'Percy', 'Regional mexicano', ['cantantes', 'tradicional']],
-    ['victor-castaneda', 'Víctor Castañeda', 'Mentalismo', ['magia']],
-    ['joe-moy', 'Joe y Moy', 'Magia e ilusionismo', ['magia']]
+    ['tr3mens', 'Tr3mens', 'Música instrumental', ['musicos'], 'tr3mens.jpg'],
+    ['percy', 'Percy', 'Regional mexicano', ['cantantes', 'tradicional'], 'percy.jpg'],
+    ['victor-castaneda', 'Víctor Castañeda', 'Mentalismo', ['magia'], 'victor-castaneda.jpg'],
+    ['joe-moy', 'Joe y Moy', 'Magia e ilusionismo', ['magia'], 'joe-moy.jpg']
   ].map(([id, nombre, categoria, filtros, foto]) => ({
     id, nombre, categoria, filtros, url: id + '.html', imagen: foto ? '../assets/images/' + foto : ''
   }));
@@ -58,6 +58,7 @@
           imagen.alt = '';
           imagen.loading = 'lazy';
           imagen.addEventListener('error', () => imagen.remove(), { once: true });
+          if (perfil.id === 'joe-moy') imagen.style.objectPosition = 'center 12%';
           imagen.src = perfil.imagen || perfil.imagenCatalogo;
           foto.append(imagen);
         }

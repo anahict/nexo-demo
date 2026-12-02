@@ -126,6 +126,7 @@
     ficha.portada = foto;
     ficha.avatar = foto;
     ficha.galeria = [foto];
+    if (id === 'victor-castaneda') ficha.descripcion = 'Mentalismo y conferencias para empresas y eventos especiales.';
   }
   fichasCentralTalent.push(...inventarioCentralTalent);
   const fotosCentralTalent = new Set(fichasCentralTalent.map(perfil => perfil.portada).filter(Boolean));
@@ -137,7 +138,7 @@
     const {data, error} = await bucket.createSignedUrl(ruta, 1800);
     return error ? '' : data?.signedUrl || '';
   };
-  const urlPerfil = id => id === 'ct-joe-moy' ? 'joe-moy.html' : 'talento.html?id=' + encodeURIComponent(id);
+  const urlPerfil = id => id === 'ct-joe-moy' ? 'joe-moy.html' : id === 'ct-victor-castaneda' ? 'victor-castaneda.html' : 'talento.html?id=' + encodeURIComponent(id);
 
   async function obtener(id) {
     const ficha = fichasCentralTalent.find(perfil => perfil.id === id);

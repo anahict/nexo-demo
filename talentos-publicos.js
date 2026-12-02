@@ -120,6 +120,13 @@
       descripcion:ficha.temas.length ? ficha.temas.join(' · ') : ficha.especialidad,
       servicio:{nombre:ficha.especialidad}
     }));
+  for (const id of ['joe-moy', 'victor-castaneda']) {
+    const ficha = inventarioCentralTalent.find(perfil => perfil.id === 'ct-' + id);
+    const foto = new URL('assets/images/' + id + '.jpg', document.currentScript.src).href;
+    ficha.portada = foto;
+    ficha.avatar = foto;
+    ficha.galeria = [foto];
+  }
   fichasCentralTalent.push(...inventarioCentralTalent);
   const fotosCentralTalent = new Set(fichasCentralTalent.map(perfil => perfil.portada).filter(Boolean));
   const nombreComparable = nombre => nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

@@ -128,7 +128,7 @@ const ARTISTAS_NEXO = {
     nombre: "Tr3mens",
     categoria: "Trío instrumental",
     ubicacion: "Consultar disponibilidad",
-    imagen: "",
+    imagen: "../assets/images/tr3mens.jpg",
     descripcionCorta: "Una propuesta instrumental que fusiona música contemporánea y clásica.",
     descripcion: [
       "Tr3mens es una agrupación instrumental cuya propuesta combina elementos musicales clásicos y contemporáneos.",
@@ -151,7 +151,7 @@ const ARTISTAS_NEXO = {
     nombre: "Víctor Castañeda",
     categoria: "Mentalismo y entretenimiento",
     ubicacion: "Consultar disponibilidad",
-    imagen: "",
+    imagen: "../assets/images/victor-castaneda.jpg",
     descripcionCorta: "Una experiencia de mentalismo diseñada para sorprender a la audiencia.",
     descripcion: [
       "Víctor Castañeda presenta una propuesta de entretenimiento centrada en el mentalismo.",
@@ -174,7 +174,7 @@ const ARTISTAS_NEXO = {
     nombre: "Percy",
     categoria: "Cantante de regional mexicano",
     ubicacion: "Consultar disponibilidad",
-    imagen: "",
+    imagen: "../assets/images/percy.jpg",
     descripcionCorta: "Música regional mexicana para celebraciones y eventos.",
     descripcion: [
       "Percy es un cantante con una propuesta musical orientada al regional mexicano.",
@@ -197,7 +197,7 @@ const ARTISTAS_NEXO = {
     nombre: "Joe & Moy",
     categoria: "Magia y entretenimiento",
     ubicacion: "Consultar disponibilidad",
-    imagen: "",
+    imagen: "../assets/images/joe-moy.jpg",
     descripcionCorta: "Un espectáculo de magia interactiva para sorprender y entretener.",
     descripcion: [
       "Joe & Moy presentan una propuesta de entretenimiento basada en magia e interacción con la audiencia.",

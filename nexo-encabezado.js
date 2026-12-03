@@ -18,14 +18,10 @@
   });
 
   const cuenta = barra.querySelector('[data-nexo-barra-cuenta]');
-  const favoritos = barra.querySelector('[data-nexo-barra-favoritos]');
-  function mostrarFavoritos() {
-    if (location.hash !== '#favoritos' || !location.pathname.endsWith('/mi-cuenta.html')) return;
-    document.querySelector('[data-seccion="favoritos"]')?.click();
+  const enlaceFavoritos = barra.querySelector('[data-nexo-barra-favoritos]');
+  if (enlaceFavoritos && !barra.querySelector('#nexo-favoritos-inicio')) {
+    activarFavoritos(barra, enlaceFavoritos);
   }
-  window.addEventListener('hashchange', mostrarFavoritos);
-  document.addEventListener('DOMContentLoaded', mostrarFavoritos);
-  favoritos.addEventListener('click', mostrarFavoritos);
   const cliente = window.supabase?.createClient(
     'https://bbszahuoeclszmivgnyy.supabase.co',
     'sb_publishable_VLTfpjdin94_xmYSA-Y-yg_-q8_e_Ii'
@@ -33,10 +29,82 @@
   if (!cliente) return;
   cliente.auth.onAuthStateChange((_evento, sesion) => {
     cuenta.textContent = sesion ? 'Mi cuenta' : 'Iniciar sesión';
-    cuenta.href = sesion ? cuenta.dataset.nexoBarraCuenta : favoritos.dataset.login;
-    favoritos.href = sesion ? favoritos.dataset.nexoBarraFavoritos : favoritos.dataset.login;
+    cuenta.href = sesion ? cuenta.dataset.nexoBarraCuenta : enlaceFavoritos?.dataset.login || cuenta.href;
   });
 })();
+
+function activarFavoritos(barra, enlace) {
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = enlace.className;
+  boton.setAttribute('aria-label', 'Favoritos');
+  boton.setAttribute('aria-expanded', 'false');
+  boton.setAttribute('aria-controls', 'nexo-favoritos-panel');
+  boton.append(...enlace.childNodes);
+  enlace.replaceWith(boton);
+
+  const panel = document.createElement('section');
+  panel.className = 'nexo-barra-panel';
+  panel.id = 'nexo-favoritos-panel';
+  panel.style.color = '#17151f';
+  panel.hidden = true;
+  panel.setAttribute('aria-labelledby', 'nexo-favoritos-titulo');
+
+  const titulo = document.createElement('h2');
+  titulo.id = 'nexo-favoritos-titulo';
+  titulo.textContent = 'Favoritos';
+  titulo.style.cssText = 'margin:0 10px 8px;font-size:18px';
+
+  const vacio = document.createElement('p');
+  vacio.textContent = 'Todavía no tienes talentos guardados.';
+  vacio.style.cssText = 'margin:0;padding:10px;color:#514d5c';
+
+  const lista = document.createElement('ul');
+  lista.style.cssText = 'list-style:none;margin:0;padding:0';
+  panel.append(titulo, vacio, lista);
+  barra.append(panel);
+
+  function abrir(activo) {
+    panel.hidden = !activo;
+    boton.setAttribute('aria-expanded', String(activo));
+  }
+
+  boton.addEventListener('click', () => {
+    if (!panel.hidden) {
+      abrir(false);
+      return;
+    }
+
+    let guardados = [];
+    try {
+      const datos = JSON.parse(localStorage.getItem('nexoFavoritos') || '[]');
+      if (Array.isArray(datos)) guardados = datos.filter(nombre => typeof nombre === 'string' && nombre.trim());
+    } catch {
+      guardados = [];
+    }
+
+    lista.replaceChildren();
+    for (const nombre of new Set(guardados)) {
+      const item = document.createElement('li');
+      item.style.cssText = 'padding:10px;overflow-wrap:anywhere';
+      item.textContent = nombre;
+      lista.append(item);
+    }
+    lista.hidden = guardados.length === 0;
+    vacio.hidden = guardados.length > 0;
+    abrir(true);
+  });
+
+  document.addEventListener('click', ({ target }) => {
+    if (!panel.hidden && !panel.contains(target) && !boton.contains(target)) abrir(false);
+  });
+  document.addEventListener('keydown', ({ key }) => {
+    if (key === 'Escape' && !panel.hidden) {
+      abrir(false);
+      boton.focus();
+    }
+  });
+}
 
 function activarBuscador(barra, rutaScript) {
   const anterior = barra.querySelector('.nexo-header-buscador');

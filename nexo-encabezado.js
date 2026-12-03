@@ -1,7 +1,6 @@
 (() => {
   const barra = document.querySelector('.nexo-barra');
   if (!barra) return;
-  activarBuscador(barra, document.currentScript.src);
   const boton = barra.querySelector('[aria-controls="nexo-barra-panel"]');
   const panel = barra.querySelector('#nexo-barra-panel');
   function abrir(activo) {
@@ -22,6 +21,7 @@
   if (enlaceFavoritos && !barra.querySelector('#nexo-favoritos-inicio')) {
     activarFavoritos(barra, enlaceFavoritos);
   }
+  activarBuscador(barra, document.currentScript.src);
   const cliente = window.supabase?.createClient(
     'https://bbszahuoeclszmivgnyy.supabase.co',
     'sb_publishable_VLTfpjdin94_xmYSA-Y-yg_-q8_e_Ii'

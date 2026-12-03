@@ -280,6 +280,9 @@
       const [portada,avatar,galeria] = await Promise.all([
         urlFoto(perfil.portada),urlFoto(perfil.avatar),Promise.all((perfil.galeria || []).map(urlFoto))
       ]);
+      if (perfil.id === 'ct-cessy-casanova') {
+        el('portada').style.objectPosition = 'center top';
+      }
       for (const [id,url] of [['portada',portada],['avatar',avatar]]) {
         if (url) {
           el(id).referrerPolicy = 'no-referrer';

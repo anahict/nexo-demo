@@ -278,11 +278,10 @@
         ['titulo',nombre],['categoria',tipo],['tipo',tipo],['intro',descripcion],
         ['show',servicio?.nombre || 'Consultar formatos'],['sidebar',nombre],['sidebar-tipo',tipo],
         ['bio-titulo','Conoce a ' + nombre],['descripcion',biografia?.descripcion || descripcion],['video-titulo',nombre + ' en acción'],
-        ['show-nombre',servicio?.nombre],['show-detalle',servicio?.incluye],
-        ['duracion',servicio?.duracion ? 'Duración: ' + servicio.duracion : '']
       ]) el(id).textContent = valor || '';
       if (biografia) {
         const detalles = document.createElement('dl');
+        detalles.className = 'perfil-bio-detalles';
         for (const [etiqueta, valor] of [
           ['Nombre artístico', biografia.nombre], ['Tipo de artista', biografia.tipo],
           ['Estilo o género', biografia.estilo], ['Redes', biografia.redes]
@@ -291,15 +290,16 @@
           termino.textContent = etiqueta;
           const detalle = document.createElement('dd');
           detalle.textContent = valor;
-          detalles.append(termino, detalle);
+          const fila = document.createElement('div');
+          fila.append(termino, detalle);
+          detalles.append(fila);
         }
         el('descripcion').after(detalles);
       }
-      el('formatos').hidden = !servicio?.nombre;
       const cotizar = 'cotizar.html?talento=' + encodeURIComponent(perfil.id);
       document.querySelectorAll('.perfil-talento-cotizar').forEach(link => { link.href = cotizar; });
-      const [portada,avatar,galeria] = await Promise.all([
-        urlFoto(perfil.portada),urlFoto(perfil.avatar),Promise.all((perfil.galeria || []).map(urlFoto))
+      const [portada,avatar] = await Promise.all([
+        urlFoto(perfil.portada),urlFoto(perfil.avatar)
       ]);
       if (perfil.id === 'ct-cessy-casanova') {
         el('portada').style.objectPosition = 'center top';
@@ -310,38 +310,6 @@
           el(id).src = url;
           el(id).hidden = false;
         }
-      }
-      const fotos = galeria.filter(Boolean);
-      if (!fotos.length && portada) fotos.push(portada);
-      el('galeria').hidden = fotos.length === 0;
-      if (fotos.length) {
-        let indice = 0;
-        const controles = el('galeria').querySelectorAll('.galeria-control');
-        const miniaturas = el('miniaturas');
-        function seleccionar(i) {
-          indice = (i + fotos.length) % fotos.length;
-          el('foto').referrerPolicy = 'no-referrer';
-          el('foto').src = fotos[indice];
-          el('foto').alt = nombre + ' · Foto ' + (indice + 1);
-          Array.from(miniaturas.children).forEach((b,j) => b.setAttribute('aria-pressed',String(j === indice)));
-        }
-        fotos.forEach((url,i) => {
-          const boton = document.createElement('button');
-          boton.type = 'button';
-          boton.setAttribute('aria-label','Ver foto ' + (i + 1));
-          const imagen = document.createElement('img');
-          imagen.referrerPolicy = 'no-referrer';
-          imagen.src = url;
-          imagen.alt = '';
-          boton.append(imagen);
-          boton.addEventListener('click', () => seleccionar(i));
-          miniaturas.append(boton);
-        });
-        controles.forEach((b,i) => {
-          b.hidden = fotos.length < 2;
-          b.addEventListener('click', () => seleccionar(indice + (i ? 1 : -1)));
-        });
-        seleccionar(0);
       }
       const video = window.NexoVistaPublica?.videoURL(perfil.video);
       if (video) {

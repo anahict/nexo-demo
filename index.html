@@ -413,37 +413,11 @@
 
 <link rel="stylesheet" href="nexo-encabezado.css?v=navegacion-perfiles">
 <style>
-  .nexo-barra button[data-nexo-barra-favoritos] {
-    padding: 0;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-  #nexo-favoritos-inicio {
-    width: min(460px, calc(100% - 32px));
-    max-height: 80vh;
-    padding: 24px;
-    border: 1px solid #e7e4ef;
-    border-radius: 20px;
-    color: #17151f;
-    background: #fff;
-  }
-  #nexo-favoritos-inicio::backdrop { background: rgba(15, 15, 16, .64); }
-  .nexo-favoritos-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .nexo-favoritos-cabecera h2 { margin: 0; font-size: 24px; }
-  .nexo-favoritos-cabecera button {
-    min-width: 40px;
-    min-height: 40px;
-    border: 0;
-    border-radius: 50%;
-    background: #f1edff;
-    color: #4327b6;
-    cursor: pointer;
-    font-size: 24px;
-  }
-  #nexo-favoritos-lista { list-style: none; margin: 16px 0 0; padding: 0; }
-  #nexo-favoritos-lista li { padding: 12px 0; border-bottom: 1px solid #e7e4ef; overflow-wrap: anywhere; }
-  #nexo-favoritos-vacio { margin: 16px 0 0; color: #514d5c; }
+#nexo-favoritos-inicio { color: #17151f; }
+#nexo-favoritos-titulo { margin: 0 10px 8px; font-size: 18px; }
+#nexo-favoritos-lista { list-style: none; margin: 0; padding: 0; }
+#nexo-favoritos-lista li { padding: 10px; overflow-wrap: anywhere; }
+#nexo-favoritos-vacio { margin: 0; padding: 10px; color: #514d5c; }
 </style>
 </head>
 
@@ -464,7 +438,7 @@
     <a class="nexo-barra-inicio" href="index.html">Inicio</a>
     <a data-nexo-barra-cuenta="pages/mi-cuenta.html" href="pages/login.html">Iniciar sesión</a>
     <a class="nexo-barra-publicar" href="pages/proveedores.html">Publica tus servicios</a>
-    <button type="button" class="nexo-barra-icono" data-nexo-barra-favoritos="#nexo-favoritos-inicio" data-login="pages/login.html" aria-label="Favoritos" aria-haspopup="dialog" aria-controls="nexo-favoritos-inicio"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14.7 2 8.7a5 5 0 0 1 10-1 5 5 0 0 1 10 1C22 14.7 12 21 12 21Z"/></svg></button>
+    <button type="button" class="nexo-barra-icono" data-nexo-barra-favoritos="#nexo-favoritos-inicio" data-login="pages/login.html" aria-label="Favoritos" aria-expanded="false" aria-controls="nexo-favoritos-inicio"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14.7 2 8.7a5 5 0 0 1 10-1 5 5 0 0 1 10 1C22 14.7 12 21 12 21Z"/></svg></button>
     <button class="nexo-barra-icono" type="button" aria-controls="nexo-barra-panel" aria-expanded="false" aria-label="Abrir menú"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
   <nav class="nexo-barra-panel" id="nexo-barra-panel" aria-label="Menú principal" hidden>
@@ -478,6 +452,11 @@
     <a href="pages/proveedores.html">Publica tus servicios</a>
     <a href="pages/cotizar.html">Cotiza tu evento</a>
   </nav>
+<section class="nexo-barra-panel" id="nexo-favoritos-inicio" aria-labelledby="nexo-favoritos-titulo" hidden>
+  <h2 id="nexo-favoritos-titulo">Favoritos</h2>
+  <p id="nexo-favoritos-vacio" hidden>Todavía no tienes talentos guardados.</p>
+  <ul id="nexo-favoritos-lista" hidden></ul>
+</section>
 </header>
 <!-- NEXO: fin del encabezado compartido -->
 
@@ -1551,25 +1530,25 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 
 <script defer src="nexo-encabezado.js?v=navegacion-perfiles"></script>
-<dialog id="nexo-favoritos-inicio" aria-labelledby="nexo-favoritos-titulo">
-  <div class="nexo-favoritos-cabecera">
-    <h2 id="nexo-favoritos-titulo">Favoritos</h2>
-    <form method="dialog">
-      <button type="submit" aria-label="Cerrar favoritos">×</button>
-    </form>
-  </div>
-  <p id="nexo-favoritos-vacio" hidden>Todavía no tienes talentos guardados.</p>
-  <ul id="nexo-favoritos-lista" hidden></ul>
-</dialog>
 <script>
   (() => {
     const boton = document.querySelector('button[data-nexo-barra-favoritos]');
-    const dialogo = document.getElementById('nexo-favoritos-inicio');
+    const panel = document.getElementById('nexo-favoritos-inicio');
     const lista = document.getElementById('nexo-favoritos-lista');
     const vacio = document.getElementById('nexo-favoritos-vacio');
 
+    function mostrarFavoritos(abierto) {
+      panel.hidden = !abierto;
+      boton.setAttribute('aria-expanded', String(abierto));
+    }
+
     boton.addEventListener('click', () => {
-      let guardados = [];
+      if (!panel.hidden) {
+        mostrarFavoritos(false);
+        return;
+      }
+      let guardados
+ = [];
       try {
         const datos = JSON.parse(localStorage.getItem('nexoFavoritos') || '[]');
         if (Array.isArray(datos)) {
@@ -1588,7 +1567,20 @@ document.addEventListener('DOMContentLoaded', async function () {
 
       lista.hidden = guardados.length === 0;
       vacio.hidden = guardados.length > 0;
-      dialogo.showModal();
+      mostrarFavoritos(true);
+    });
+
+    document.addEventListener('click', ({ target }) => {
+      if (!panel.hidden && !panel.contains(target) && !boton.contains(target)) {
+        mostrarFavoritos(false);
+      }
+    });
+
+    document.addEventListener('keydown', ({ key }) => {
+      if (key === 'Escape' && !panel.hidden) {
+        mostrarFavoritos(false);
+        boton.focus();
+      }
     });
   })();
 </script>

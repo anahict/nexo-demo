@@ -253,20 +253,6 @@
 <option value="versatil">Versátil</option>
 </select>
 </div>
-<!-- TIPO DE EVENTO -->
-<div class="filtro-grupo">
-<h3>Tipo de evento</h3>
-<select id="filtro-evento">
-<option value="">Todos los eventos</option>
-<option value="corporativo">Corporativo</option>
-<option value="boda">Boda</option>
-<option value="fiesta">Fiesta privada</option>
-<option value="concierto">Concierto</option>
-<option value="conferencia">Conferencia</option>
-<option value="feria">Feria</option>
-<option value="festival">Festival</option>
-</select>
-</div>
 <!-- LIMPIAR FILTROS -->
 <button id="limpiar-filtros" type="button">
         ↺ Limpiar filtros
@@ -650,7 +636,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const filtroEspecialidad = document.getElementById("filtro-especialidad");
     const filtroGenero = document.getElementById("filtro-genero");
     const grupoGenero = document.getElementById("grupo-genero");
-    const filtroEvento = document.getElementById("filtro-evento");
     const limpiarFiltros = document.getElementById("limpiar-filtros");
 
     const especialidadesPorTalento = {
@@ -792,17 +777,15 @@ document.addEventListener("DOMContentLoaded", function () {
         const categoria = filtroTalento.value;
         const especialidad = filtroEspecialidad.value;
         const genero = filtroGenero.value;
-        const evento = filtroEvento.value;
         const palabras = normalizar(buscador.value).split(/\s+/).filter(Boolean);
 
         const coincidencias = tarjetasArtistas.filter(function (tarjeta) {
             const datos = tarjeta.dataset;
             const texto = normalizar(tarjeta.textContent);
-            return (!modoEntretenimiento || categoria || genero || evento || datos.perfilCt || categoriasEntretenimiento.some(categoria => contiene(datos.categoria, categoria))) &&
+            return (!modoEntretenimiento || categoria || genero || datos.perfilCt || categoriasEntretenimiento.some(categoria => contiene(datos.categoria, categoria))) &&
                 (!categoria || contiene(datos.categoria, categoria)) &&
                 (!especialidad || especialidadesDe(tarjeta, categoria).some(etiqueta => normalizar(etiqueta) === especialidad)) &&
                 (!genero || coincideGenero(datos.generos, genero)) &&
-                (!evento || contiene(datos.eventos, evento)) &&
                 palabras.every(palabra => texto.includes(palabra));
         });
 
@@ -828,7 +811,7 @@ document.addEventListener("DOMContentLoaded", function () {
         actualizarEspecialidades();
         reiniciarResultados();
     });
-    [filtroEspecialidad, filtroGenero, filtroEvento].forEach(function (filtro) {
+    [filtroEspecialidad, filtroGenero].forEach(function (filtro) {
         filtro.addEventListener("change", reiniciarResultados);
     });
     buscador.addEventListener("input", reiniciarResultados);
@@ -841,7 +824,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     limpiarFiltros.addEventListener("click", function () {
         filtroTalento.value = "";
-        filtroEvento.value = "";
         buscador.value = "";
         actualizarEspecialidades();
         filtroGenero.value = "";

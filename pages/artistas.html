@@ -211,7 +211,7 @@
 </select>
 </div>
 <!-- GÉNERO MUSICAL -->
-<div class="filtro-grupo" hidden="" id="grupo-genero">
+<div class="filtro-grupo" id="grupo-genero">
 <h3>Género musical</h3>
 <select id="filtro-genero">
 <option value="">Todos los géneros</option>
@@ -221,6 +221,9 @@
 <option value="salsa">Salsa</option>
 <option value="cumbia">Cumbia</option>
 <option value="jazz">Jazz</option>
+<option value="clasica">Clásica</option>
+<option value="instrumental">Instrumental</option>
+<option value="tradicional mexicana">Tradicional mexicana</option>
 <option value="balada">Balada</option>
 <option value="electronica">Electrónica</option>
 <option value="reggaeton">Reggaetón</option>
@@ -264,7 +267,7 @@
     </p>
 </div>
 <div class="artistas-grid">
-<article class="artista-card" data-perfil-ct="percy" data-categoria="cantantes,tradicional">
+<article class="artista-card" data-perfil-ct="percy" data-categoria="cantantes,tradicional" data-generos="regional">
   <div class="artista-imagen">
     <img src="../assets/images/percy.jpg" alt="Percy" loading="lazy">
   </div>
@@ -275,7 +278,7 @@
     <a class="ver-perfil" href="percy.html">Ver perfil →</a>
   </div>
 </article>
-<article class="artista-card" data-perfil-ct="tr3mens" data-categoria="musicos">
+<article class="artista-card" data-perfil-ct="tr3mens" data-categoria="musicos" data-generos="instrumental,clasica">
   <div class="artista-imagen">
     <img src="../assets/images/tr3mens.jpg" alt="Tr3mens" loading="lazy">
   </div>
@@ -288,7 +291,7 @@
 </article>
 <article class="artista-card" data-perfil-ct="joe-moy" data-categoria="magia,conferencistas">
   <div class="artista-imagen">
-    <img src="../assets/images/joe-moy.jpg" alt="Joe y Moy" loading="lazy">
+    <img src="../assets/images/joe-moy.jpg" alt="Joe y Moy" loading="lazy" style="object-position:center 10%">
   </div>
   <div class="artista-info">
     <span class="artista-categoria">Magia</span>
@@ -310,7 +313,7 @@
 </article>
 <article class="artista-card" data-perfil-ct="mas-buenas" data-categoria="bandas" data-especialidad="Grupos de covers" data-generos="rock,pop">
   <div class="artista-imagen">
-    <img src="../assets/images/mas-buenas.jpg" alt="Más Buenas" loading="lazy" style="object-position:center 45%">
+    <img src="../assets/images/mas-buenas.jpg" alt="Más Buenas" loading="lazy" style="object-position:center 39%">
   </div>
   <div class="artista-info">
     <span class="artista-categoria">Pop-rock</span>
@@ -379,7 +382,7 @@
 </div>
 </article>
 <!-- ANDREAS ZANETTI | TALENTO EXCLUSIVO -->
-<article class="artista-card" data-perfil-ct="andreas-zanetti" data-categoria="musicos,comedia" data-especialidad="Shows de humor" data-eventos="corporativo,fiesta,concierto,festival">
+<article class="artista-card" data-perfil-ct="andreas-zanetti" data-categoria="musicos,comedia" data-generos="instrumental" data-especialidad="Shows de humor" data-eventos="corporativo,fiesta,concierto,festival">
 <div class="artista-imagen">
 <img alt="Andreas Zanetti" src="../assets/images/andreas-zanetti.jpg" loading="lazy"/>
 <button class="favorito" type="button" aria-label="Agregar Andreas Zanetti a favoritos">♡</button>
@@ -751,10 +754,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         filtroEspecialidad.disabled = opciones.length === 0;
 
-        const esMusical = categoriasMusicales.includes(categoria);
-
-        grupoGenero.hidden = !esMusical;
-        filtroGenero.value = "";
+        const admiteGenero = !categoria || categoriasMusicales.includes(categoria);
+        mostrarElemento(grupoGenero, admiteGenero);
+        if (!admiteGenero) filtroGenero.value = "";
     }
 
     // Una sola colección y un único flujo para filtros, contador y paginación.
@@ -780,6 +782,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function contiene(valor, seleccion) {
         return (valor || "").split(",").map(normalizar).includes(normalizar(seleccion));
+    }
+
+    function claveGenero(valor) {
+        const genero = normalizar(valor).replace(/[‐–—-]/g, " ").replace(/\s+/g, " ");
+        if (["regional mexicano", "musica regional mexicana"].includes(genero)) return "regional";
+        if (["musica clasica", "clasico"].includes(genero)) return "clasica";
+        if (genero === "musica instrumental") return "instrumental";
+        if (genero === "musica electronica") return "electronica";
+        if (genero === "musica versatil") return "versatil";
+        return genero;
+    }
+
+    function coincideGenero(valor, seleccionado) {
+        return (valor || "").split(",").some(item => {
+            const genero = claveGenero(item);
+            return genero === seleccionado || (genero === "pop rock" && ["pop", "rock"].includes(seleccionado));
+        });
     }
 
     const ordenarNombres = new Intl.Collator("es-MX", { sensitivity: "base", ignorePunctuation: true });
@@ -813,10 +832,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const coincidencias = tarjetasArtistas.filter(function (tarjeta) {
             const datos = tarjeta.dataset;
             const texto = normalizar(tarjeta.textContent);
-            return (!modoEntretenimiento || datos.perfilCt || categoriasEntretenimiento.some(categoria => contiene(datos.categoria, categoria))) &&
+            return (!modoEntretenimiento || categoria || genero || datos.perfilCt || categoriasEntretenimiento.some(categoria => contiene(datos.categoria, categoria))) &&
                 (!categoria || contiene(datos.categoria, categoria)) &&
                 (!especialidad || normalizar(datos.especialidad) === normalizar(especialidad)) &&
-                (!genero || contiene(datos.generos, genero)) &&
+                (!genero || coincideGenero(datos.generos, genero)) &&
                 (!evento || contiene(datos.eventos, evento)) &&
                 palabras.every(palabra => texto.includes(palabra));
         });
@@ -840,7 +859,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     filtroTalento.addEventListener("change", function () {
         actualizarEspecialidades();
-        mostrarElemento(grupoGenero, categoriasMusicales.includes(filtroTalento.value));
         reiniciarResultados();
     });
     [filtroEspecialidad, filtroGenero, filtroEvento].forEach(function (filtro) {
@@ -859,7 +877,7 @@ document.addEventListener("DOMContentLoaded", function () {
         filtroEvento.value = "";
         buscador.value = "";
         actualizarEspecialidades();
-        mostrarElemento(grupoGenero, false);
+        filtroGenero.value = "";
         reiniciarResultados();
     });
     botonVerMas.addEventListener("click", function () {
@@ -874,7 +892,6 @@ document.addEventListener("DOMContentLoaded", function () {
     actualizarTarjetas();
     buscador.value = parametrosURL.get("q") || "";
     actualizarEspecialidades();
-    mostrarElemento(grupoGenero, categoriasMusicales.includes(filtroTalento.value));
     filtrarArtistas();
 
 });
@@ -1009,7 +1026,7 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 	
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=catalogo-ct-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=generos-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
 <script defer src="../nexo-encabezado.js?v=favoritos-20261203-2"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
   const exclusivos = [
     ['michelle-rodriguez', 'Michelle Rodríguez', 'Comedia · Stand-up · Conferencias', ['comedia', 'conferencistas'], 'michelle-rodriguez.jpeg'],
     ['andreas-zanetti', 'Andreas Zanetti', 'Comedia · Stand-up · Piano', ['comedia'], 'andreas-zanetti.jpg'],
+    ['mas-buenas', 'Más Buenas', 'Tributo pop-rock', ['bandas', 'covers'], 'mas-buenas.jpg'],
     ['trendline', 'Trendline', 'Banda de covers · Pop y rock', ['bandas', 'covers'], 'trendline-portada.png'],
     ['two-souls', 'Two Souls', 'Dúo vocal · Pop y covers', ['cantantes', 'covers'], 'two-souls.jpg'],
     ['mr-loxley', 'Mr. Loxley', 'DJ · Experiencias musicales', ['dj'], 'mr-loxley.jpg'],
@@ -58,7 +59,8 @@
           imagen.alt = '';
           imagen.loading = 'lazy';
           imagen.addEventListener('error', () => imagen.remove(), { once: true });
-          if (perfil.id === 'joe-moy') imagen.style.objectPosition = 'center 12%';
+          if (perfil.id === 'joe-moy') imagen.style.objectPosition = 'center 10%';
+          if (perfil.id === 'mas-buenas') imagen.style.objectPosition = 'center 39%';
           imagen.src = perfil.imagen || perfil.imagenCatalogo;
           foto.append(imagen);
         }
@@ -85,7 +87,7 @@
     if (!seccion) return;
     const slug = seccion.dataset.artista;
     const id = new URLSearchParams(location.search).get('id');
-    const catalogo = await window.NexoTalentos?.opcionesExplorar({ conFotos: false }) ?? [];
+    const catalogo = await window.NexoTalentos?.opcionesExplorar({ conFotos: false }).catch(() => []) ?? [];
     const perfilActual = await window.NexoPerfilActual;
     const actual = perfilActual || exclusivos.find(t => t.id === slug) ||
       catalogo.find(t => t.id === id || (slug && normalizar(t.nombre) === normalizar(seccion.dataset.nombre || slug)));

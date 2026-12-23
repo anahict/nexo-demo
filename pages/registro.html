@@ -8127,7 +8127,7 @@ html {
     steps[0].appendChild(datos);
     steps[1].appendChild(categoria);
     extras.forEach(n => steps[2].appendChild(n));
-    if (!esArtista) steps[2].appendChild(raiz.querySelector('#empresa-otro-contenedor'));
+    if (!esArtista) steps[2].appendChild(categoria.querySelector('#empresa-otro-contenedor'));
     steps[2].appendChild(envio);
     // El formulario original permanece en el DOM, con los mismos ID, name y listeners.
     const intro = raiz.querySelector('.registro-formulario-intro');

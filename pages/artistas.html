@@ -221,6 +221,8 @@
 <option value="salsa">Salsa</option>
 <option value="cumbia">Cumbia</option>
 <option value="jazz">Jazz</option>
+<option value="latin">Latino</option>
+<option value="lounge">Lounge</option>
 <option value="clasica">Clásica</option>
 <option value="instrumental">Instrumental</option>
 <option value="tradicional mexicana">Tradicional mexicana</option>
@@ -278,7 +280,7 @@
     <a class="ver-perfil" href="percy.html">Ver perfil →</a>
   </div>
 </article>
-<article class="artista-card" data-perfil-ct="tr3mens" data-categoria="musicos" data-generos="instrumental,clasica">
+<article class="artista-card" data-perfil-ct="tr3mens" data-categoria="musicos" data-generos="instrumental,clasica,jazz,lounge,latin,electronica">
   <div class="artista-imagen">
     <img src="../assets/images/tr3mens.jpg" alt="Tr3mens" loading="lazy">
   </div>
@@ -363,7 +365,7 @@
 </div>
 </article>
 <!--TWO SOULS -->
-<article class="artista-card" data-perfil-ct="two-souls" data-categoria="cantantes" data-especialidad="Dúos vocales" data-eventos="corporativo,boda,fiesta" data-generos="pop,balada">
+<article class="artista-card" data-perfil-ct="two-souls" data-categoria="cantantes,bandas,musicos" data-especialidad="Dúos vocales" data-eventos="corporativo,boda,fiesta" data-generos="pop,balada">
 <div class="artista-imagen">
 <img alt="Two Souls" src="../assets/images/two-souls.jpg"/>
 <button class="favorito">
@@ -629,6 +631,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const limpiarFiltros = document.getElementById("limpiar-filtros");
 
     const especialidadesPorTalento = {
+        "two-souls": { cantantes: ["Dúos vocales"], bandas: ["Grupos de covers"], musicos: ["Música en ensamble"] },
         percy: { cantantes: ["Solista masculino"], tradicional: ["Regional mexicano"] },
         tr3mens: { musicos: ["Tríos instrumentales", "Música clásica e instrumental"] },
         "joe-moy": { magia: ["Magos", "Ilusionistas"], conferencistas: ["Desarrollo humano"] },
@@ -651,16 +654,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const propias = especialidadesPorTalento[datos.perfilCt]?.[categoria];
         if (propias) return propias;
 
+        const porCategoria = datos.especialidadesPorCategoria ? JSON.parse(datos.especialidadesPorCategoria) : null;
+        if (porCategoria?.[categoria]?.length) return porCategoria[categoria];
+
         const temas = categoria === "conferencistas" ? (datos.temas || "").split("|").filter(Boolean) : [];
         if (temas.length) return temas;
         const valor = datos.especialidad?.trim();
-        const adicionales = datos.especialidadesPorCategoria
-            ? (JSON.parse(datos.especialidadesPorCategoria)[categoria] || [])
-            : [];
-        if (categoria === "cantantes" && normalizar(valor) === "grupos pop / duetos") return adicionales;
-        return valor
-            ? [nombresDeEspecialidad[normalizar(valor).replace(/-/g, " ")] || valor, ...adicionales]
-            : adicionales;
+        if (!valor || (categoria === "cantantes" && normalizar(valor) === "grupos pop / duetos")) return [];
+        return [nombresDeEspecialidad[normalizar(valor).replace(/-/g, " ")] || valor];
     }
 
     const categoriasMusicales = [
@@ -963,7 +964,7 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 	
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=especialidades-ct-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=cotejo-central-talent-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
 <script defer src="../nexo-encabezado.js?v=favoritos-20261203-2"></script>
 </body>
 </html>

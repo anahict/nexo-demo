@@ -17,6 +17,8 @@
   });
 
   const cuenta = barra.querySelector('[data-nexo-barra-cuenta]');
+  migrarFavoritos();
+  document.querySelectorAll('[data-nexo-favorito]').forEach(activarFavoritoDeFicha);
   const enlaceFavoritos = barra.querySelector('[data-nexo-barra-favoritos]');
   if (enlaceFavoritos && !barra.querySelector('#nexo-favoritos-inicio')) {
     activarFavoritos(barra, enlaceFavoritos);
@@ -63,6 +65,54 @@
   });
 })();
 
+function leerFavoritos() {
+  try {
+    const datos = JSON.parse(localStorage.getItem('nexoFavoritos') || '[]');
+    return Array.isArray(datos) ? datos.filter(nombre => typeof nombre === 'string' && nombre.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+function migrarFavoritos() {
+  const perfiles = { trendline: 'Trendline', 'mr-loxley': 'Mr. Loxley', 'two-souls': 'Two Souls' };
+  try {
+    const anteriores = Object.entries(perfiles).filter(([slug]) => localStorage.getItem('nexo-favorito-' + slug) !== null);
+    if (!anteriores.length) return;
+    const favoritos = new Set(leerFavoritos());
+    for (const [slug, nombre] of anteriores) {
+      if (localStorage.getItem('nexo-favorito-' + slug) === 'true') favoritos.add(nombre);
+    }
+    localStorage.setItem('nexoFavoritos', JSON.stringify([...favoritos]));
+    anteriores.forEach(([slug]) => localStorage.removeItem('nexo-favorito-' + slug));
+  } catch {
+    // El almacenamiento puede estar deshabilitado.
+  }
+}
+
+function activarFavoritoDeFicha(boton) {
+  const nombre = boton.dataset.nexoFavorito;
+  function pintar() {
+    const guardado = leerFavoritos().includes(nombre);
+    boton.setAttribute('aria-pressed', String(guardado));
+    boton.textContent = guardado ? '♥ Agregado a favoritos' : '♡ Agregar a favoritos';
+  }
+  pintar();
+  boton.addEventListener('click', () => {
+    const favoritos = new Set(leerFavoritos());
+    if (!favoritos.delete(nombre)) favoritos.add(nombre);
+    try {
+      localStorage.setItem('nexoFavoritos', JSON.stringify([...favoritos]));
+      pintar();
+    } catch {
+      window.alert('No se pudo guardar el cambio en favoritos.');
+    }
+  });
+  window.addEventListener('storage', evento => {
+    if (evento.key === 'nexoFavoritos' || evento.key === null) pintar();
+  });
+}
+
 function activarFavoritos(barra, enlace) {
   const boton = document.createElement('button');
   boton.type = 'button';
@@ -105,14 +155,7 @@ function activarFavoritos(barra, enlace) {
       return;
     }
 
-    let guardados = [];
-    try {
-      const datos = JSON.parse(localStorage.getItem('nexoFavoritos') || '[]');
-      if (Array.isArray(datos)) guardados = datos.filter(nombre => typeof nombre === 'string' && nombre.trim());
-    } catch {
-      guardados = [];
-    }
-
+    const guardados = leerFavoritos();
     lista.replaceChildren();
     for (const nombre of new Set(guardados)) {
       const item = document.createElement('li');

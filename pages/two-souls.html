@@ -1182,7 +1182,7 @@ a.nexo-recomendacion-card img {
             <button
               class="btn-favoritos"
               type="button"
-              id="btn-favoritos"
+              id="btn-favoritos" data-nexo-favorito="Two Souls"
               aria-pressed="false"
             >
               ♡ Agregar a favoritos
@@ -1378,55 +1378,12 @@ a.nexo-recomendacion-card img {
     }
 
 
-    /* FAVORITOS */
-
-    const botonFavoritos = document.getElementById(
-      "btn-favoritos"
-    );
-
-    const claveFavorito = "nexo-favorito-two-souls";
-
-    function actualizarFavoritos() {
-
-      const esFavorito =
-        localStorage.getItem(claveFavorito) === "true";
-
-      botonFavoritos.setAttribute(
-        "aria-pressed",
-        String(esFavorito)
-      );
-
-      botonFavoritos.textContent = esFavorito
-        ? "♥ Agregado a favoritos"
-        : "♡ Agregar a favoritos";
-
-    }
-
-    botonFavoritos.addEventListener(
-      "click",
-      function () {
-
-        const esFavorito =
-          localStorage.getItem(claveFavorito) === "true";
-
-        localStorage.setItem(
-          claveFavorito,
-          String(!esFavorito)
-        );
-
-        actualizarFavoritos();
-
-      }
-    );
-
-    actualizarFavoritos();
-
   </script>
 
 	
 	
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="../nexo-encabezado.js?v=favoritos-20261203-2"></script>
+<script defer src="../nexo-encabezado.js?v=favoritos-20261223"></script>
 <script defer src="../talentos-publicos.js?v=relacionados-todos"></script>
 <script defer src="../recomendaciones.js?v=relacionados-todos"></script>
 </body>

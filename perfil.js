@@ -1636,6 +1636,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     tipoCuenta: datosRegistro.tipoCuenta || "proveedor",
                     tipo: datosRegistro.tipo || "",
                     categoria: datosRegistro.categoria || datosRegistro.tipo || "",
+                    ...(Array.isArray(datosRegistro.categorias) ? { categorias: datosRegistro.categorias } : {}),
                     subcategorias: datosRegistro.subcategorias || [],
                     generos: datosRegistro.generos || [],
                     decadas: datosRegistro.decadas || [],

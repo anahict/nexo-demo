@@ -669,11 +669,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (destino) destino.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
     }));
     actualizarCategoria();
-    const otraCategoria = document.getElementById('empresa-otro-contenedor');
-    document.querySelectorAll('input[name="categoria-servicio"]').forEach(r => r.addEventListener('change', () => {
-        if (otraCategoria) otraCategoria.hidden = r.value !== '18';
-        if (r.value !== '18') document.getElementById('empresa-otro').value = '';
-    }));
     const valor = id => document.getElementById(id)?.value.trim() || '';
     const avisar = (msg, id) => { alert(msg); document.getElementById(id)?.focus(); };
     const correoValido = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -800,6 +795,11 @@ document.getElementById('crear-cliente')?.addEventListener('click', async () => 
             if (error) throw error;
             if (!data.user) throw new Error('Supabase no devolvió un usuario.');
 
+            if (!data.session && Array.isArray(data.user.identities) && !data.user.identities.length) {
+                cuentaExistente.hidden = false;
+                return;
+            }
+
             localStorage.setItem('nexoProveedor', JSON.stringify({
                 ...datos, tipoCuenta: 'artista', tipo: categoria, categoria,
                 subcategorias, generos, decadas
@@ -821,11 +821,14 @@ document.getElementById('crear-cliente')?.addEventListener('click', async () => 
         }
     });
     document.getElementById('crear-empresa')?.addEventListener('click', async () => {
-        const opcion = document.querySelector('input[name="categoria-servicio"]:checked');
-        if (!opcion) return avisar('Selecciona una categoría de proveedor.');
-        const categoria = opcion.parentElement.querySelector('span')?.textContent.trim() || '';
-        const otro = valor('empresa-otro');
-        if (opcion.value === '18' && !otro) return avisar('Especifica qué servicio ofreces.','empresa-otro');
+        const cuentaExistente = document.getElementById('empresa-cuenta-existente');
+        cuentaExistente.hidden = true;
+        const opciones = Array.from(document.querySelectorAll('input[name="categoria-servicio"]:checked'));
+        if (!opciones.length) return avisar('Selecciona al menos un servicio.');
+        const incluyeOtro = opciones.some(opcion => opcion.value === '18');
+        const otro = incluyeOtro ? valor('empresa-otro') : '';
+        if (incluyeOtro && !otro) return avisar('Especifica qué servicio ofreces.', 'empresa-otro');
+        const categorias = opciones.map(opcion => opcion.parentElement.querySelector('span').textContent.trim());
         const datos = validarDatos('empresa',true);
         if (!datos) return;
         if (!window.supabase?.createClient) {
@@ -849,7 +852,7 @@ document.getElementById('crear-cliente')?.addEventListener('click', async () => 
             if (!data.user) throw new Error('No se pudo completar el registro.');
 
             localStorage.setItem('nexoProveedor', JSON.stringify({
-                ...datos, tipoCuenta: 'proveedor', tipo: 'produccion', categoria,
+                ...datos, tipoCuenta: 'proveedor', tipo: 'produccion', categoria: categorias[0], categorias,
                 subcategorias: otro ? [otro] : [], generos: [], decadas: []
             }));
 
@@ -860,7 +863,11 @@ document.getElementById('crear-cliente')?.addEventListener('click', async () => 
             }
             avisar('Revisa tu correo y abre el enlace de confirmación en este mismo navegador para continuar con tu perfil.');
         } catch (error) {
-            avisar(error.message || 'No se pudo iniciar el registro. Intenta de nuevo.');
+            if (['user_already_exists', 'email_exists'].includes(error.code) || error.message === 'User already registered') {
+                cuentaExistente.hidden = false;
+            } else {
+                avisar('No se pudo iniciar el registro. Revisa tus datos e intenta de nuevo.');
+            }
         } finally {
             boton.disabled = false;
         }

@@ -8127,6 +8127,7 @@ html {
     steps[0].appendChild(datos);
     steps[1].appendChild(categoria);
     extras.forEach(n => steps[2].appendChild(n));
+    if (!esArtista) steps[2].appendChild(raiz.querySelector('#empresa-otro-contenedor'));
     steps[2].appendChild(envio);
     // El formulario original permanece en el DOM, con los mismos ID, name y listeners.
     const intro = raiz.querySelector('.registro-formulario-intro');
@@ -8202,7 +8203,7 @@ html {
     });
     raiz.querySelectorAll('input[name="'+radioNombre+'"]').forEach(n => n.addEventListener('change', actualizarExtras));
     // El estado del registro acompaña al botón en el último paso.
-    const estadoRegistro = esArtista && raiz.querySelector('.nexo-registro-estado');
+    const estadoRegistro = raiz.querySelector(esArtista ? '.nexo-registro-estado' : '#empresa-cuenta-existente');
     if (estadoRegistro) envio.after(estadoRegistro);
     // Validación antes del manejador original del botón de envío.
     envio.addEventListener('click', function (evento) {

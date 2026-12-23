@@ -27,9 +27,32 @@
     'sb_publishable_VLTfpjdin94_xmYSA-Y-yg_-q8_e_Ii'
   );
   if (!cliente) return;
+  const rutaLogin = cuenta.href;
+  const salir = document.createElement('button');
+  salir.type = 'button';
+  salir.hidden = true;
+  salir.textContent = 'Cerrar sesión';
+  salir.style.cssText = 'width:100%;padding:10px;border:0;background:none;color:#17151f;font:inherit;text-align:left;cursor:pointer';
+  panel.append(salir);
+
   cliente.auth.onAuthStateChange((_evento, sesion) => {
     cuenta.textContent = sesion ? 'Mi cuenta' : 'Iniciar sesión';
-    cuenta.href = sesion ? cuenta.dataset.nexoBarraCuenta : enlaceFavoritos?.dataset.login || cuenta.href;
+    cuenta.href = sesion ? cuenta.dataset.nexoBarraCuenta : rutaLogin;
+    salir.hidden = !sesion;
+  });
+
+  salir.addEventListener('click', async () => {
+    salir.disabled = true;
+    salir.textContent = 'Cerrando sesión…';
+    try {
+      const { error } = await cliente.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      window.location.replace(rutaLogin);
+    } catch {
+      window.alert('No se pudo cerrar sesión. Intenta nuevamente.');
+      salir.disabled = false;
+      salir.textContent = 'Cerrar sesión';
+    }
   });
 })();
 

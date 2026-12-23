@@ -215,26 +215,36 @@
 <h3>Género musical</h3>
 <select id="filtro-genero">
 <option value="">Todos los géneros</option>
+<option value="alternativo">Alternativo</option>
 <option value="bachata">Bachata</option>
 <option value="balada">Balada</option>
+<option value="banda">Banda</option>
 <option value="bolero">Bolero</option>
 <option value="clasica">Clásica</option>
 <option value="cumbia">Cumbia</option>
 <option value="dance">Dance</option>
 <option value="electronica">Electrónica</option>
+<option value="funk">Funk</option>
 <option value="grupera">Grupera</option>
+<option value="indie">Indie</option>
 <option value="instrumental">Instrumental</option>
 <option value="jazz">Jazz</option>
 <option value="latin">Latino</option>
 <option value="lounge">Lounge</option>
+<option value="mariachi">Mariachi</option>
 <option value="merengue">Merengue</option>
+<option value="norteno">Norteño</option>
 <option value="opera">Ópera</option>
 <option value="pop">Pop</option>
+<option value="pop-latino">Pop latino</option>
+<option value="pop-rock">Pop rock</option>
+<option value="rnb">R&amp;B</option>
 <option value="ranchera">Ranchera</option>
 <option value="reggaeton">Reggaetón</option>
 <option value="regional">Regional mexicano</option>
 <option value="rock">Rock</option>
 <option value="salsa">Salsa</option>
+<option value="soul">Soul</option>
 <option value="teatro musical">Teatro musical</option>
 <option value="tejano">Tex-mex / tejano</option>
 <option value="tradicional mexicana">Tradicional mexicana</option>
@@ -738,13 +748,20 @@ document.addEventListener("DOMContentLoaded", function () {
         if (genero === "musica instrumental") return "instrumental";
         if (genero === "musica electronica") return "electronica";
         if (genero === "musica versatil") return "versatil";
+        if (genero === "banda sinaloense") return "banda";
+        if (genero === "tejano / tex mex" || genero === "tex mex") return "tejano";
+        if (["r&b", "r & b", "rhythm and blues"].includes(genero)) return "rnb";
         return genero;
     }
 
     function coincideGenero(valor, seleccionado) {
+        const filtro = claveGenero(seleccionado);
         return (valor || "").split(",").some(item => {
             const genero = claveGenero(item);
-            return genero === seleccionado || (genero === "pop rock" && ["pop", "rock"].includes(seleccionado));
+            return genero === filtro ||
+                (filtro === "pop" && ["pop latino", "pop rock"].includes(genero)) ||
+                (filtro === "rock" && genero === "pop rock") ||
+                (filtro === "regional" && ["banda", "mariachi", "norteno", "ranchera", "grupera"].includes(genero));
         });
     }
 
@@ -975,7 +992,7 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 	
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=generos-verificados-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=generos-combinados-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
 <script defer src="../nexo-encabezado.js?v=favoritos-20261203-2"></script>
 </body>
 </html>

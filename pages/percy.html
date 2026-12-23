@@ -836,15 +836,15 @@ a.nexo-recomendacion-card img {
         <section class="perfil-seccion">
   <span class="etiqueta">Multimedia</span>
   <h2>Galería de fotografías</h2>
-  <figure style="margin:0;background:#17151f;border-radius:16px;overflow:hidden">
-    <img src="../assets/images/percy.jpg" alt="Percy" loading="lazy" style="display:block;width:100%;height:clamp(240px,40vw,500px);object-fit:contain">
-  </figure>
+  <div class="galeria-principal"><img src="../assets/images/percy.jpg" alt="Percy" loading="lazy"></div>
 </section>
 <section class="perfil-seccion">
   <span class="etiqueta">Video</span>
   <h2>Percy en vivo</h2>
-  <iframe src="https://www.youtube-nocookie.com/embed/aZ2_osnOUC4" title="Percy · Show en vivo" style="width:100%;aspect-ratio:16/9;border:0" loading="lazy" allowfullscreen></iframe>
-  <p><a href="https://youtu.be/aZ2_osnOUC4" target="_blank" rel="noopener noreferrer">Ver el show en YouTube</a></p>
+  <div class="videos-grid"><article class="video-card">
+    <iframe src="https://www.youtube-nocookie.com/embed/aZ2_osnOUC4" title="Percy · Show en vivo" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <h3><a href="https://youtu.be/aZ2_osnOUC4" target="_blank" rel="noopener noreferrer">Percy · Show en vivo</a></h3>
+  </article></div>
 </section>
 <section class="perfil-seccion">
   <span class="etiqueta">Sobre el artista</span>
@@ -894,6 +894,13 @@ a.nexo-recomendacion-card img {
           <button class="btn-favoritos" type="button" id="ct-favorito" aria-pressed="false">♡ Agregar a favoritos</button>
         </div>
         
+        <div class="sidebar-card">
+          <span class="etiqueta">Conecta con el artista</span>
+          <h2>Redes sociales</h2>
+          <div class="redes-grid">
+            <a href="https://www.instagram.com/percymex/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          </div>
+        </div>
       </aside>
     </div>
     <section class="perfil-cta">

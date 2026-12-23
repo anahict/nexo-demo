@@ -262,6 +262,8 @@
 <option value="boda">Boda</option>
 <option value="fiesta">Fiesta privada</option>
 <option value="concierto">Concierto</option>
+<option value="conferencia">Conferencia</option>
+<option value="feria">Feria</option>
 <option value="festival">Festival</option>
 </select>
 </div>
@@ -290,7 +292,7 @@
     </p>
 </div>
 <div class="artistas-grid">
-<article class="artista-card" data-perfil-ct="percy" data-categoria="cantantes,tradicional" data-generos="regional">
+<article class="artista-card" data-perfil-ct="percy" data-categoria="cantantes,tradicional" data-generos="regional" data-eventos="corporativo,feria,fiesta">
   <div class="artista-imagen">
     <img src="../assets/images/percy.jpg" alt="Percy" loading="lazy">
   </div>
@@ -301,7 +303,7 @@
     <a class="ver-perfil" href="percy.html">Ver perfil →</a>
   </div>
 </article>
-<article class="artista-card" data-perfil-ct="tr3mens" data-categoria="musicos" data-generos="instrumental,clasica,jazz,lounge,latin,electronica">
+<article class="artista-card" data-perfil-ct="tr3mens" data-categoria="musicos" data-generos="instrumental,clasica,jazz,lounge,latin,electronica" data-eventos="corporativo,fiesta">
   <div class="artista-imagen">
     <img src="../assets/images/tr3mens.jpg" alt="Tr3mens" loading="lazy">
   </div>
@@ -312,7 +314,7 @@
     <a class="ver-perfil" href="tr3mens.html">Ver perfil →</a>
   </div>
 </article>
-<article class="artista-card" data-perfil-ct="joe-moy" data-categoria="magia,conferencistas">
+<article class="artista-card" data-perfil-ct="joe-moy" data-categoria="magia,conferencistas" data-eventos="corporativo,fiesta,conferencia,feria">
   <div class="artista-imagen">
     <img src="../assets/images/joe-moy.jpg" alt="Joe y Moy" loading="lazy" style="object-position:center 10%">
   </div>
@@ -323,7 +325,7 @@
     <a class="ver-perfil" href="joe-moy.html">Ver perfil →</a>
   </div>
 </article>
-<article class="artista-card" data-perfil-ct="victor-castaneda" data-categoria="magia,conferencistas">
+<article class="artista-card" data-perfil-ct="victor-castaneda" data-categoria="magia,conferencistas" data-eventos="corporativo,conferencia,feria">
   <div class="artista-imagen">
     <img src="../assets/images/victor-castaneda.jpg" alt="Víctor Castañeda" loading="lazy">
   </div>
@@ -334,7 +336,7 @@
     <a class="ver-perfil" href="victor-castaneda.html">Ver perfil →</a>
   </div>
 </article>
-<article class="artista-card" data-perfil-ct="mas-buenas" data-categoria="bandas" data-especialidad="Grupos de covers" data-generos="rock,pop">
+<article class="artista-card" data-perfil-ct="mas-buenas" data-categoria="bandas" data-especialidad="Grupos de covers" data-generos="rock,pop" data-eventos="corporativo,feria">
   <div class="artista-imagen">
     <img src="../assets/images/mas-buenas.jpg" alt="Más Buenas" loading="lazy" style="object-position:center 39%">
   </div>
@@ -346,7 +348,7 @@
   </div>
 </article>
 <!--TRENDLINE -->
-<article class="artista-card" data-perfil-ct="trendline" data-categoria="bandas" data-especialidad="Grupos de covers" data-eventos="corporativo,boda,fiesta,concierto" data-generos="pop,rock,versatil">
+<article class="artista-card" data-perfil-ct="trendline" data-categoria="bandas" data-especialidad="Grupos de covers" data-generos="pop,rock,versatil" data-eventos="corporativo,boda,fiesta,concierto,festival">
 <div class="artista-imagen">
 <img alt="Trendline" src="../assets/images/trendline.png"/>
 <button class="favorito">
@@ -367,7 +369,7 @@
 </div>
 </article>
 <!--MR. LOXLEY -->
-<article class="artista-card" data-perfil-ct="mr-loxley" data-categoria="dj" data-especialidad="DJ con performance" data-eventos="corporativo,boda,fiesta" data-generos="pop,rock,versatil">
+<article class="artista-card" data-perfil-ct="mr-loxley" data-categoria="dj" data-especialidad="DJ con performance" data-generos="pop,rock,versatil" data-eventos="corporativo,boda,fiesta,festival">
 <div class="artista-imagen">
 <img alt="Mr. Loxley" src="../assets/images/mr-loxley.jpg"/>
 <button class="favorito">
@@ -386,7 +388,7 @@
 </div>
 </article>
 <!--TWO SOULS -->
-<article class="artista-card" data-perfil-ct="two-souls" data-categoria="cantantes,bandas,musicos" data-especialidad="Dúos vocales" data-eventos="corporativo,boda,fiesta" data-generos="pop,balada">
+<article class="artista-card" data-perfil-ct="two-souls" data-categoria="cantantes,bandas,musicos" data-especialidad="Dúos vocales" data-generos="pop,balada" data-eventos="corporativo,boda,fiesta,festival">
 <div class="artista-imagen">
 <img alt="Two Souls" src="../assets/images/two-souls.jpg"/>
 <button class="favorito">
@@ -418,7 +420,7 @@
 </div>
 </article>
 <!-- MICHELLE RODRÍGUEZ | TALENTO EXCLUSIVO -->
-<article class="artista-card" data-perfil-ct="michelle-rodriguez" data-categoria="comedia,conferencistas" data-especialidad="Stand-up comedy" data-eventos="corporativo,fiesta,festival">
+<article class="artista-card" data-perfil-ct="michelle-rodriguez" data-categoria="comedia,conferencistas" data-especialidad="Stand-up comedy" data-eventos="corporativo,fiesta,festival,conferencia">
 <div class="artista-imagen">
 <img alt="Michelle Rodríguez" src="../assets/images/michelle-rodriguez.jpeg" loading="lazy"/>
 <button class="favorito" type="button" aria-label="Agregar Michelle Rodríguez a favoritos">♡</button>
@@ -796,7 +798,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const coincidencias = tarjetasArtistas.filter(function (tarjeta) {
             const datos = tarjeta.dataset;
             const texto = normalizar(tarjeta.textContent);
-            return (!modoEntretenimiento || categoria || genero || datos.perfilCt || categoriasEntretenimiento.some(categoria => contiene(datos.categoria, categoria))) &&
+            return (!modoEntretenimiento || categoria || genero || evento || datos.perfilCt || categoriasEntretenimiento.some(categoria => contiene(datos.categoria, categoria))) &&
                 (!categoria || contiene(datos.categoria, categoria)) &&
                 (!especialidad || especialidadesDe(tarjeta, categoria).some(etiqueta => normalizar(etiqueta) === especialidad)) &&
                 (!genero || coincideGenero(datos.generos, genero)) &&
@@ -992,7 +994,7 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 	
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=generos-combinados-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=eventos-combinados-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
 <script defer src="../nexo-encabezado.js?v=favoritos-20261203-2"></script>
 </body>
 </html>

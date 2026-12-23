@@ -205,6 +205,30 @@
     }));
   }
 
+  function eventosDelTalento(talento, filtros) {
+    const eventos = new Set(talento.eventos || []);
+    if (filtros.includes('conferencistas')) eventos.add('conferencia');
+
+    // Las fichas registradas publican sus formatos en la descripción.
+    // Los perfiles importados conservan las clasificaciones verificadas.
+    if (String(talento.id).startsWith('ct-')) return [...eventos];
+    const descripcion = (talento.descripcion || '').normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const formatos = [
+      ['corporativo', /\beventos?\s+(?:sociales,\s*)?corporativ[oa]s?\b|\beventos? empresariales?\b/],
+      ['fiesta', /\b(?:fiestas?|celebraciones?) privadas?\b/],
+      ['boda', /\b(?:para|en) bodas?\b/],
+      ['concierto', /\b(?:para|en) conciertos?\b/],
+      ['conferencia', /\b(?:para|en) conferencias?\b/],
+      ['feria', /\b(?:para|en) ferias?\b/],
+      ['festival', /\b(?:para|en) festivales?\b/]
+    ];
+    for (const [evento, patron] of formatos) {
+      if (patron.test(descripcion)) eventos.add(evento);
+    }
+    return [...eventos];
+  }
+
   async function agregarAlCatalogo() {
     const grid = document.querySelector('.artistas-grid');
     if (!grid) return;
@@ -215,7 +239,9 @@
         const tarjeta = document.createElement('article');
         tarjeta.className = 'artista-card';
         const [clave, rotulo] = categoria(t.categoria);
-        tarjeta.dataset.categoria = (t.filtros || [clave]).join(',');
+        const filtros = t.filtros || [clave];
+        tarjeta.dataset.categoria = filtros.join(',');
+        tarjeta.dataset.eventos = eventosDelTalento(t, filtros).join(',');
         const especialidad = t.especialidad || (clave === 'dj' ? 'DJ para eventos' : '');
         if (especialidad) tarjeta.dataset.especialidad = especialidad;
         if (t.especialidadesPorCategoria) {

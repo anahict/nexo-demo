@@ -654,7 +654,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const temas = categoria === "conferencistas" ? (datos.temas || "").split("|").filter(Boolean) : [];
         if (temas.length) return temas;
         const valor = datos.especialidad?.trim();
-        return valor ? [nombresDeEspecialidad[normalizar(valor).replace(/-/g, " ")] || valor] : [];
+        const adicionales = datos.especialidadesPorCategoria
+            ? (JSON.parse(datos.especialidadesPorCategoria)[categoria] || [])
+            : [];
+        if (categoria === "cantantes" && normalizar(valor) === "grupos pop / duetos") return adicionales;
+        return valor
+            ? [nombresDeEspecialidad[normalizar(valor).replace(/-/g, " ")] || valor, ...adicionales]
+            : adicionales;
     }
 
     const categoriasMusicales = [
@@ -957,7 +963,7 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 	
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=especialidades-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=especialidades-ct-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
 <script defer src="../nexo-encabezado.js?v=favoritos-20261203-2"></script>
 </body>
 </html>

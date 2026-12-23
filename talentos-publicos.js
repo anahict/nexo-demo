@@ -229,6 +229,7 @@
         const [clave, rotulo] = categoria(t.categoria);
         tarjeta.dataset.categoria = (t.filtros || [clave]).join(',');
         if (t.especialidad) tarjeta.dataset.especialidad = t.especialidad;
+        if (t.temas?.length) tarjeta.dataset.temas = t.temas.join('|');
         tarjeta.dataset.generos = (t.generos || []).join(',');
         const imagen = document.createElement('div');
         imagen.className = 'artista-imagen';

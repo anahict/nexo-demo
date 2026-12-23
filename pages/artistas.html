@@ -628,106 +628,34 @@ document.addEventListener("DOMContentLoaded", function () {
     const filtroEvento = document.getElementById("filtro-evento");
     const limpiarFiltros = document.getElementById("limpiar-filtros");
 
-    const especialidades = {
-        cantantes: [
-            "Solista femenino",
-            "Solista masculino",
-            "Dúos vocales",
-            "Cantantes con banda",
-            "Cantantes de música versátil"
-        ],
-        bandas: [
-            "Grupos de covers",
-            "Grupos versátiles",
-            "Bandas de rock",
-            "Grupos pop",
-            "Bandas de música original",
-            "Grupos de música regional"
-        ],
-        tradicional: [
-            "Mariachis",
-            "Tríos románticos",
-            "Norteños",
-            "Bandas sinaloenses",
-            "Rondallas",
-            "Orquestas",
-            "Big Bands",
-            "Cuartetos y ensambles"
-        ],
-        musicos: [
-            "Pianistas y tecladistas",
-            "Violinistas",
-            "Saxofonistas",
-            "Guitarristas",
-            "Bajistas",
-            "Bateristas y percusionistas",
-            "Trompetistas",
-            "Flautistas",
-            "Violonchelistas",
-            "Arpistas",
-            "Música clásica e instrumental"
-        ],
-        dj: [
-            "DJ para bodas",
-            "DJ para eventos corporativos",
-            "DJ para fiestas privadas",
-            "DJ con performance",
-            "Música electrónica",
-            "Música versátil"
-        ],
-        comedia: [
-            "Stand-up comedy",
-            "Comediantes",
-            "Improvisación",
-            "Comedia musical",
-            "Shows de humor"
-        ],
-        magia: [
-            "Magos",
-            "Ilusionistas",
-            "Mentalistas",
-            "Hipnotistas",
-            "Imitadores",
-            "Shows temáticos"
-        ],
-        danza: [
-            "Bailarines profesionales",
-            "Compañías de danza",
-            "Shows coreográficos",
-            "Performance artístico",
-            "Espectáculos circenses"
-        ],
-        conferencistas: [
-            "Motivacionales",
-            "Empresariales",
-            "Liderazgo",
-            "Desarrollo personal",
-            "Tecnología e innovación",
-            "Bienestar"
-        ],
-        conductores: [
-            "Maestros de ceremonias",
-            "Conductoras",
-            "Conductores",
-            "Presentadores corporativos",
-            "Animadores de eventos"
-        ],
-        infantil: [
-            "Shows infantiles",
-            "Payasos",
-            "Magos infantiles",
-            "Personajes temáticos",
-            "Cuentacuentos",
-            "Animadores infantiles"
-        ],
-        actores: [
-            "Actrices",
-            "Actores",
-            "Talento para eventos",
-            "Personajes caracterizados",
-            "Teatro en vivo"
-        ]
+    const especialidadesPorTalento = {
+        percy: { cantantes: ["Solista masculino"], tradicional: ["Regional mexicano"] },
+        tr3mens: { musicos: ["Tríos instrumentales", "Música clásica e instrumental"] },
+        "joe-moy": { magia: ["Magos", "Ilusionistas"], conferencistas: ["Desarrollo humano"] },
+        "victor-castaneda": { magia: ["Mentalistas"], conferencistas: ["Motivacionales"] },
+        "andreas-zanetti": { musicos: ["Pianistas y tecladistas"], comedia: ["Shows de humor", "Comedia musical"] },
+        "michelle-rodriguez": { comedia: ["Stand-up comedy"], conferencistas: ["Desarrollo personal"] }
     };
+    const nombresDeEspecialidad = {
+        standup: "Stand-up comedy",
+        "stand up": "Stand-up comedy",
+        "stand up comedy": "Stand-up comedy",
+        rock: "Bandas de rock",
+        "grupos pop / duetos": "Grupos pop",
+        regional: "Regional mexicano",
+        "instrumental / clasico": "Música clásica e instrumental"
+    };
+
+    function especialidadesDe(tarjeta, categoria) {
+        const datos = tarjeta.dataset;
+        const propias = especialidadesPorTalento[datos.perfilCt]?.[categoria];
+        if (propias) return propias;
+
+        const temas = categoria === "conferencistas" ? (datos.temas || "").split("|").filter(Boolean) : [];
+        if (temas.length) return temas;
+        const valor = datos.especialidad?.trim();
+        return valor ? [nombresDeEspecialidad[normalizar(valor).replace(/-/g, " ")] || valor] : [];
+    }
 
     const categoriasMusicales = [
         "cantantes",
@@ -739,20 +667,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function actualizarEspecialidades() {
         const categoria = filtroTalento.value;
-
-        filtroEspecialidad.innerHTML =
-            '<option value="">Todas las especialidades</option>';
-
-        const opciones = especialidades[categoria] || [];
-
-        opciones.forEach(function (especialidad) {
-            const opcion = document.createElement("option");
-            opcion.value = especialidad;
-            opcion.textContent = especialidad;
-            filtroEspecialidad.appendChild(opcion);
-        });
-
-        filtroEspecialidad.disabled = opciones.length === 0;
+        const anterior = filtroEspecialidad.value;
+        const opciones = new Map();
+        if (categoria) {
+            for (const tarjeta of tarjetasArtistas) {
+                if (tarjeta.dataset.estado === "borrador" || !contiene(tarjeta.dataset.categoria, categoria)) continue;
+                for (const etiqueta of especialidadesDe(tarjeta, categoria)) {
+                    opciones.set(normalizar(etiqueta), etiqueta);
+                }
+            }
+        }
+        const ordenadas = [...opciones.values()].sort(ordenarNombres.compare);
+        filtroEspecialidad.replaceChildren(new Option("Todas las especialidades", ""),
+            ...ordenadas.map(etiqueta => new Option(etiqueta, normalizar(etiqueta))));
+        filtroEspecialidad.value = opciones.has(anterior) ? anterior : "";
+        filtroEspecialidad.disabled = !ordenadas.length;
 
         const admiteGenero = !categoria || categoriasMusicales.includes(categoria);
         mostrarElemento(grupoGenero, admiteGenero);
@@ -834,7 +763,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const texto = normalizar(tarjeta.textContent);
             return (!modoEntretenimiento || categoria || genero || datos.perfilCt || categoriasEntretenimiento.some(categoria => contiene(datos.categoria, categoria))) &&
                 (!categoria || contiene(datos.categoria, categoria)) &&
-                (!especialidad || normalizar(datos.especialidad) === normalizar(especialidad)) &&
+                (!especialidad || especialidadesDe(tarjeta, categoria).some(etiqueta => normalizar(etiqueta) === especialidad)) &&
                 (!genero || coincideGenero(datos.generos, genero)) &&
                 (!evento || contiene(datos.eventos, evento)) &&
                 palabras.every(palabra => texto.includes(palabra));
@@ -858,6 +787,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     filtroTalento.addEventListener("change", function () {
+        filtroEspecialidad.value = "";
         actualizarEspecialidades();
         reiniciarResultados();
     });
@@ -887,6 +817,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.addEventListener('nexo-talentos-cargados', () => {
         actualizarTarjetas();
+        actualizarEspecialidades();
         reiniciarResultados();
     });
     actualizarTarjetas();
@@ -1026,7 +957,7 @@ document.addEventListener("DOMContentLoaded", function () {
 })();
 </script>
 	
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=generos-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../talentos-publicos.js?v=especialidades-20261223"></script><script>document.addEventListener('DOMContentLoaded', () => void NexoTalentos.agregarAlCatalogo());</script>
 <script defer src="../nexo-encabezado.js?v=favoritos-20261203-2"></script>
 </body>
 </html>

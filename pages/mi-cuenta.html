@@ -517,6 +517,7 @@
     <a href="../pages/como-funciona.html">Cómo funciona</a>
     <a href="../pages/proveedores.html">Publica tus servicios</a>
     <a href="../pages/cotizar.html">Cotiza tu evento</a>
+    <button type="button" id="cerrar-sesion-menu" data-nexo-cerrar-sesion-propio hidden style="width:100%;padding:10px;border:0;background:none;color:#17151f;font:inherit;text-align:left;cursor:pointer">Cerrar sesión</button>
   </nav>
 </header>
 <!-- NEXO: fin del encabezado compartido -->
@@ -2061,8 +2062,10 @@ botonFavoritosHeader?.addEventListener('click', () => {
         return;
       }
 
+      const salirMenu = $('cerrar-sesion-menu');
+      const botonesSalir = [$('cerrar-sesion'), salirMenu];
       async function cerrarSesionNexo() {
-        const botones = [$('cerrar-sesion')];
+        const botones = botonesSalir;
         botones.forEach(boton => {
           boton.disabled = true;
           boton.textContent = 'Cerrando sesión...';
@@ -2079,7 +2082,8 @@ botonFavoritosHeader?.addEventListener('click', () => {
           });
         }
       }
-      $('cerrar-sesion').addEventListener('click', cerrarSesionNexo);
+      botonesSalir.forEach(boton => boton.addEventListener('click', cerrarSesionNexo));
+      salirMenu.hidden = false;
 
       cliente.auth.onAuthStateChange((evento) => {
         if (evento === 'SIGNED_OUT') {
@@ -2608,7 +2612,7 @@ function nexoDatosContacto() {
 })();
 </script>
 
-<script defer src="../nexo-encabezado.js?v=favoritos-20261203-2"></script>
+<script defer src="../nexo-encabezado.js?v=cerrar-sesion-20261223"></script>
 </body>
 </html>
 

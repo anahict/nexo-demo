@@ -28,6 +28,13 @@
   );
   if (!cliente) return;
   const rutaLogin = cuenta.href;
+  if (panel.querySelector('[data-nexo-cerrar-sesion-propio]')) {
+    cliente.auth.onAuthStateChange((_evento, sesion) => {
+      cuenta.textContent = sesion ? 'Mi cuenta' : 'Iniciar sesión';
+      cuenta.href = sesion ? cuenta.dataset.nexoBarraCuenta : rutaLogin;
+    });
+    return;
+  }
   const salir = document.createElement('button');
   salir.type = 'button';
   salir.hidden = true;

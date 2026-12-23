@@ -703,7 +703,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Una sola colección y un único flujo para filtros, contador y paginación.
-    const tarjetasArtistas = Array.from(document.querySelectorAll(".artistas-grid .artista-card"));
+    const gridArtistas = document.querySelector(".artistas-grid");
+    let tarjetasArtistas = [];
     const contadorArtistas = document.querySelector(".resultado-cantidad");
     const mensajeSinResultados = document.getElementById("sin-resultados");
     const botonVerMas = document.getElementById("ver-mas-artistas");
@@ -724,6 +725,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function contiene(valor, seleccion) {
         return (valor || "").split(",").map(normalizar).includes(normalizar(seleccion));
+    }
+
+    const ordenarNombres = new Intl.Collator("es-MX", { sensitivity: "base", ignorePunctuation: true });
+    function actualizarTarjetas() {
+        const tarjetas = Array.from(gridArtistas.querySelectorAll(".artista-card"));
+        const esComedia = tarjeta => contiene(tarjeta.dataset.categoria, "comedia");
+        const comedia = tarjetas.filter(esComedia).sort((a, b) =>
+            ordenarNombres.compare(a.querySelector("h3").textContent.trim(), b.querySelector("h3").textContent.trim())
+        );
+        let siguiente = 0;
+        tarjetasArtistas = tarjetas.map(tarjeta => esComedia(tarjeta) ? comedia[siguiente++] : tarjeta);
+        gridArtistas.append(...tarjetasArtistas);
     }
 
     // Refuerza hidden frente a reglas display de la hoja de estilos externa.
@@ -797,10 +810,11 @@ document.addEventListener("DOMContentLoaded", function () {
         filtrarArtistas();
     });
 
-    window.addEventListener('nexo-talentos-cargados', evento => {
-        tarjetasArtistas.unshift(...evento.detail);
+    window.addEventListener('nexo-talentos-cargados', () => {
+        actualizarTarjetas();
         reiniciarResultados();
     });
+    actualizarTarjetas();
     buscador.value = parametrosURL.get("q") || "";
     actualizarEspecialidades();
     mostrarElemento(grupoGenero, categoriasMusicales.includes(filtroTalento.value));
